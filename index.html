@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Radar Aéreo Venezuela (SVVL)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --bg: #030a09;
+      --panel: rgba(5, 18, 16, 0.92);
+      --border: #0f4c43;
+      --accent: #00f5b8;
+      --accent-dim: rgba(0, 245, 184, 0.18);
+      --text: #d7fff4;
+      --muted: #6ea89c;
+      --warn: #ffb020;
+      --err: #ff4d6d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #map { width: 100%; height: 100%; background: var(--bg); font-family: system-ui, -apple-system, sans-serif; color: var(--text); overflow: hidden; }
+
+    /* Header HUD */
+    .hud-top {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      pointer-events: none;
+    }
+    .hud-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 12px; backdrop-filter: blur(8px); pointer-events: auto;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.45);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .hud-title { font-size: 13px; font-weight: 700; letter-spacing: 0.8px; color: var(--accent); line-height: 1.2; }
+    .hud-sub { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+    .badge-count {
+      font-size: 13px; font-weight: 700; color: var(--accent);
+      background: var(--accent-dim); border: 1px solid var(--accent);
+      padding: 3px 9px; border-radius: 999px;
+    }
+    .btn-icon {
+      background: var(--panel); border: 1px solid var(--border); color: var(--accent);
+      width: 38px; height: 38px; border-radius: 10px; cursor: pointer; font-size: 18px;
+      display: flex; align-items: center; justify-content: center; pointer-events: auto;
+    }
+
+    /* Panel Lateral / Drawer */
+    .drawer {
+      position: fixed; top: 64px; right: 12px; bottom: 12px; width: min(320px, calc(100vw - 24px));
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      z-index: 1001; padding: 14px; overflow-y: auto; backdrop-filter: blur(10px);
+      transform: translateX(115%); transition: transform 0.25s ease;
+      display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .drawer-title { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: var(--accent); }
+    .close-btn { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+
+    .section { border: 1px solid rgba(15, 76, 67, 0.7); border-radius: 10px; padding: 10px; background: rgba(0,0,0,0.22); }
+    .section-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      background: rgba(0, 245, 184, 0.12); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+      letter-spacing: 0.4px;
+    }
+    .btn.active, .btn:hover { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+    .progress-bar { width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+    .progress-fill { height: 100%; width: 100%; background: var(--accent); transition: width 0.25s linear; }
+
+    .status-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding: 4px 0; }
+    .led { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+    .led.ok { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .led.warn { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+    .led.err { background: var(--err); box-shadow: 0 0 8px var(--err); }
+
+    input[type="text"] {
+      width: 100%; background: rgba(0,0,0,0.35); border: 1px solid var(--border);
+      color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: 12px; outline: none;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 6px; }
+
+    /* Tarjeta de Telemetría */
+    .telemetry {
+      position: fixed; left: 12px; bottom: 16px; width: min(310px, calc(100vw - 24px));
+      background: var(--panel); border: 1px solid var(--accent); border-radius: 12px;
+      padding: 12px; z-index: 1002; display: none; backdrop-filter: blur(10px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.65);
+    }
+    .telemetry.show { display: block; }
+    .tele-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; font-size: 12px; }
+    .tele-item { background: rgba(0,0,0,0.28); padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(15,76,67,0.6); }
+    .tele-item span { display: block; font-size: 9px; color: var(--muted); text-transform: uppercase; }
+
+    /* Etiquetas y Aviones */
+    .airport-label {
+      background: rgba(3, 12, 11, 0.88); border: 1px solid var(--accent); color: var(--accent);
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; white-space: nowrap;
+      text-shadow: 0 1px 2px #000;
+    }
+    .plane-marker { filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 5px rgba(0,245,184,0.6)); }
+    .plane-tag {
+      position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
+      background: rgba(2, 10, 9, 0.88); color: #fff; border: 1px solid rgba(0,245,184,0.6);
+      font-size: 9px; font-weight: 700; padding: 1px 4px; border-radius: 4px; white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Barrido de radar en SVVL */
+    .radar-sweep {
+      width: 240px; height: 240px; border-radius: 50%; pointer-events: none;
+      background: conic-gradient(from 0deg, rgba(0,245,184,0.32) 0deg, rgba(0,245,184,0.0) 65deg);
+      animation: spin 5s linear infinite;
+    }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .leaflet-control-zoom a {
+      background: var(--panel) !important; color: var(--accent) !important; border-color: var(--border) !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="map"></div>
+
+  <div class="hud-top">
+    <div class="hud-card">
+      <div>
+        <div class="hud-title">SVVL RADAR</div>
+        <div class="hud-sub">VENEZUELA · HÍBRIDO</div>
+      </div>
+    </div>
+    <div class="hud-card" style="gap: 8px;">
+      <span class="badge-count" id="flightCount">0 VIVO</span>
+      <button class="btn-icon" id="menuToggle" title="Abrir panel">☰</button>
+    </div>
+  </div>
+
+  <aside class="drawer" id="drawer">
+    <div class="drawer-header">
+      <div class="drawer-title">● PANEL TÁCTICO ATC</div>
+      <button class="close-btn" id="closeDrawer">×</button>
+    </div>
+
+    <div class="section">
+      <div class="section-label">
+        <span>AUTO-REFRESCO (30s)</span>
+        <span id="countdownText">30s</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="btn-row">
+        <button class="btn" id="btnRefresh">↻ ACTUALIZAR</button>
+        <button class="btn" id="btnSim">SIMULACIÓN</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">
+        <span>FUENTES (GITHUB ACTIONS)</span>
+        <span id="lastUpdate">--:--</span>
+      </div>
+      <div class="status-row">
+        <span><span class="led warn" id="ledJson"></span>flights.json</span>
+        <span id="txtJson">CARGANDO</span>
+      </div>
+      <div class="status-row">
+        <span><span class="led warn" id="ledOpenSky"></span>OpenSky Net</span>
+        <span id="txtOpenSky">--</span>
+      </div>
+      <div class="status-row">
+        <span><span class="led warn" id="ledAdsbFi"></span>adsb.fi API</span>
+        <span id="txtAdsbFi">--</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label"><span>FILTROS DE RADAR</span></div>
+      <input type="text" id="searchInput" placeholder="Buscar callsign, ICAO24..." />
+      <div style="margin-top: 10px; font-size: 11px; display: flex; justify-content: space-between;">
+        <span>ALTITUD MÁX.</span>
+        <span id="altValue">45,000 ft</span>
+      </div>
+      <input type="range" id="altFilter" min="2000" max="45000" step="1000" value="45000" />
+    </div>
+
+    <div class="section">
+      <div class="section-label"><span>ESTILO DE MAPA</span></div>
+      <div class="btn-row">
+        <button class="btn active" id="btnHybrid">HÍBRIDO</button>
+        <button class="btn" id="btnDark">OSCURO</button>
+      </div>
+      <div class="btn-row" style="margin-top: 8px;">
+        <button class="btn active" id="btnRing">RADIO 150 km</button>
+        <button class="btn active" id="btnSweep">BARRIDO</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="telemetry" id="telemetryCard">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong style="color:var(--accent); font-size:14px;" id="teleCallsign">--</strong>
+      <button class="close-btn" id="closeTele">×</button>
+    </div>
+    <div style="font-size:10px; color:var(--muted);" id="teleMeta">ICAO24: -- · Fuente: --</div>
+    <div class="tele-grid">
+      <div class="tele-item"><span>Altitud</span><strong id="teleAlt">--</strong></div>
+      <div class="tele-item"><span>Velocidad</span><strong id="teleSpd">--</strong></div>
+      <div class="tele-item"><span>Rumbo</span><strong id="teleHdg">--</strong></div>
+      <div class="tele-item"><span>Dist. SVVL</span><strong id="teleDist">--</strong></div>
+    </div>
+    <div style="font-size:10px; color:var(--muted); margin-top:6px;" id="teleCoords">--</div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const SVVL = { lat: 9.3405, lon: -70.5841 };
+    const AIRPORTS = [
+      { code: "SVVL / VLV ★", lat: 9.3405, lon: -70.5841, main: true },
+      { code: "SVMI", lat: 10.6012, lon: -66.9912 },
+      { code: "SVMC", lat: 10.5582, lon: -71.7279 },
+      { code: "SVBM", lat: 10.0427, lon: -69.3586 },
+      { code: "SVVA", lat: 10.1497, lon: -67.9284 },
+      { code: "SVPR", lat: 8.2885, lon: -62.7604 },
+      { code: "SVMG", lat: 10.9129, lon: -63.9666 }
+    ];
+
+    const map = L.map("map", { zoomControl: false }).setView([SVVL.lat, SVVL.lon], 7);
+    L.control.zoom({ position: "bottomright" }).addTo(map);
+
+    // Capas base: Híbrido (predeterminado) y Oscuro
+    const esriSat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      attribution: "Tiles © Esri"
+    });
+    const esriLabels = L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
+      attribution: "Labels © Esri"
+    });
+    const darkBase = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      attribution: "© CartoDB"
+    });
+
+    const hybridGroup = L.layerGroup([esriSat, esriLabels]).addTo(map);
+
+    // Radio de 150 km y barrido en SVVL
+    const ring150 = L.circle([SVVL.lat, SVVL.lon], {
+      radius: 150000, color: "#00f5b8", weight: 2, dashArray: "8 6", fillColor: "#00f5b8", fillOpacity: 0.05
+    }).addTo(map);
+
+    const sweepMarker = L.marker([SVVL.lat, SVVL.lon], {
+      interactive: false,
+      icon: L.divIcon({ className: "", html: '<div class="radar-sweep"></div>', iconSize: [240, 240], iconAnchor: [120, 120] })
+    }).addTo(map);
+
+    AIRPORTS.forEach(a => {
+      L.marker([a.lat, a.lon], {
+        interactive: false,
+        icon: L.divIcon({
+          className: "",
+          html: `<div class="airport-label" style="${a.main ? 'border-color:#00f5b8;background:rgba(0,40,34,0.92);' : 'border-color:#38bdf8;color:#7dd3fc;'}">${a.code}</div>`,
+          iconAnchor: [30, -8]
+        })
+      }).addTo(map);
+      L.circleMarker([a.lat, a.lon], {
+        radius: a.main ? 6 : 4, color: a.main ? "#00f5b8" : "#38bdf8", fillColor: "#fff", fillOpacity: 1, weight: 2
+      }).addTo(map);
+    });
+
+    let flightsData = [];
+    let markersLayer = L.layerGroup().addTo(map);
+    let simMode = false;
+    let countdown = 30;
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
+    }
+
+    function setLed(ledId, txtId, status, label) {
+      const led = document.getElementById(ledId);
+      const txt = document.getElementById(txtId);
+      led.className = "led " + (status === "online" ? "ok" : status === "sim" ? "warn" : "err");
+      txt.textContent = label;
+    }
+
+    function generateSimulation() {
+      const demo = [
+        { icao24: "0d0a11", callsign: "VCV102", lat: 9.62, lon: -70.95, alt_ft: 18500, speed_kts: 310, heading: 125, source: "SIM" },
+        { icao24: "0d0b22", callsign: "LPE245", lat: 10.18, lon: -69.50, alt_ft: 31000, speed_kts: 445, heading: 235, source: "SIM" },
+        { icao24: "0d0c33", callsign: "YV3164", lat: 9.21, lon: -70.35, alt_ft: 11200, speed_kts: 260, heading: 35, source: "SIM" },
+        { icao24: "0d0d44", callsign: "RUT410", lat: 10.48, lon: -67.85, alt_ft: 27000, speed_kts: 410, heading: 280, source: "SIM" },
+        { icao24: "0d0e55", callsign: "AUI804", lat: 8.65, lon: -71.15, alt_ft: 14800, speed_kts: 225, heading: 60, source: "SIM" }
+      ];
+      return demo.map(f => ({ ...f, dist_svvl_km: haversineKm(SVVL.lat, SVVL.lon, f.lat, f.lon) }));
+    }
+
+    async function loadFlights() {
+      countdown = 30;
+      if (simMode) {
+        flightsData = generateSimulation();
+        setLed("ledJson", "txtJson", "sim", "SIMULACIÓN");
+        setLed("ledOpenSky", "txtOpenSky", "sim", "SIM");
+        setLed("ledAdsbFi", "txtAdsbFi", "sim", "SIM");
+        document.getElementById("lastUpdate").textContent = new Date().toLocaleTimeString("es-VE", { hour12: false });
+        renderFlights();
+        return;
+      }
+
+      try {
+        const res = await fetch(`./flights.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        flightsData = Array.isArray(data.aircraft) ? data.aircraft : [];
+        setLed("ledJson", "txtJson", "online", "ONLINE");
+        const s = data.sources || {};
+        setLed("ledOpenSky", "txtOpenSky", s.opensky === "online" ? "online" : "err", (s.opensky || "ERROR").toUpperCase());
+        setLed("ledAdsbFi", "txtAdsbFi", s.adsb_fi === "online" ? "online" : "err", (s.adsb_fi || "ERROR").toUpperCase());
+        document.getElementById("lastUpdate").textContent = data.updated_at
+          ? new Date(data.updated_at).toLocaleTimeString("es-VE", { hour12: false })
+          : "--:--";
+      } catch (e) {
+        flightsData = [];
+        setLed("ledJson", "txtJson", "err", "SIN ARCHIVO");
+        setLed("ledOpenSky", "txtOpenSky", "err", "ERROR");
+        setLed("ledAdsbFi", "txtAdsbFi", "err", "ERROR");
+      }
+      renderFlights();
+    }
+
+    function renderFlights() {
+      markersLayer.clearLayers();
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const maxAlt = parseInt(document.getElementById("altFilter").value, 10);
+
+      const filtered = flightsData.filter(f => {
+        if ((f.alt_ft || 0) > maxAlt) return false;
+        if (!q) return true;
+        return (f.callsign || "").toLowerCase().includes(q) || (f.icao24 || "").toLowerCase().includes(q);
+      });
+
+      document.getElementById("flightCount").textContent = `${filtered.length} ${simMode ? "SIM" : "VIVO"}`;
+
+      filtered.forEach(f => {
+        const color = f.alt_ft > 25000 ? "#38bdf8" : f.alt_ft > 10000 ? "#00f5b8" : "#facc15";
+        const svg = `<svg width="24" height="24" viewBox="0 0 24 24" style="transform: rotate(${f.heading || 0}deg);">
+          <path fill="${color}" stroke="#000" stroke-width="1" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+        </svg>`;
+        const icon = L.divIcon({
+          className: "plane-marker",
+          html: `<div style="position:relative;width:24px;height:24px;">${svg}<div class="plane-tag">${f.callsign || f.icao24}</div></div>`,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
+        });
+        const m = L.marker([f.lat, f.lon], { icon }).addTo(markersLayer);
+        m.on("click", () => showTelemetry(f));
+      });
+    }
+
+    function showTelemetry(f) {
+      const dist = f.dist_svvl_km ?? haversineKm(SVVL.lat, SVVL.lon, f.lat, f.lon);
+      document.getElementById("teleCallsign").textContent = f.callsign || "N/A";
+      document.getElementById("teleMeta").textContent = `ICAO24: ${(f.icao24 || "--").toUpperCase()} · Fuente: ${f.source || "--"}`;
+      document.getElementById("teleAlt").textContent = `${(f.alt_ft || 0).toLocaleString()} ft / ${Math.round((f.alt_ft || 0) * 0.3048)} m`;
+      document.getElementById("teleSpd").textContent = `${f.speed_kts || 0} kt / ${Math.round((f.speed_kts || 0) * 1.852)} km/h`;
+      document.getElementById("teleHdg").textContent = `${f.heading || 0}°`;
+      document.getElementById("teleDist").textContent = `${dist} km`;
+      document.getElementById("teleCoords").textContent = `Lat: ${f.lat} · Lon: ${f.lon}`;
+      document.getElementById("telemetryCard").classList.add("show");
+    }
+
+    // Eventos UI
+    document.getElementById("menuToggle").onclick = () => document.getElementById("drawer").classList.toggle("open");
+    document.getElementById("closeDrawer").onclick = () => document.getElementById("drawer").classList.remove("open");
+    document.getElementById("closeTele").onclick = () => document.getElementById("telemetryCard").classList.remove("show");
+    document.getElementById("btnRefresh").onclick = loadFlights;
+    document.getElementById("btnSim").onclick = (e) => {
+      simMode = !simMode;
+      e.target.classList.toggle("active", simMode);
+      loadFlights();
+    };
+    document.getElementById("searchInput").oninput = renderFlights;
+    document.getElementById("altFilter").oninput = (e) => {
+      document.getElementById("altValue").textContent = `${parseInt(e.target.value, 10).toLocaleString()} ft`;
+      renderFlights();
+    };
+
+    document.getElementById("btnHybrid").onclick = () => {
+      map.removeLayer(darkBase); hybridGroup.addTo(map);
+      document.getElementById("btnHybrid").classList.add("active");
+      document.getElementById("btnDark").classList.remove("active");
+    };
+    document.getElementById("btnDark").onclick = () => {
+      map.removeLayer(hybridGroup); darkBase.addTo(map);
+      document.getElementById("btnDark").classList.add("active");
+      document.getElementById("btnHybrid").classList.remove("active");
+    };
+    document.getElementById("btnRing").onclick = (e) => {
+      if (map.hasLayer(ring150)) { map.removeLayer(ring150); e.target.classList.remove("active"); }
+      else { ring150.addTo(map); e.target.classList.add("active"); }
+    };
+    document.getElementById("btnSweep").onclick = (e) => {
+      if (map.hasLayer(sweepMarker)) { map.removeLayer(sweepMarker); e.target.classList.remove("active"); }
+      else { sweepMarker.addTo(map); e.target.classList.add("active"); }
+    };
+
+    // Ciclo de auto-refresco cada 30 s
+    setInterval(() => {
+      countdown--;
+      if (countdown <= 0) { loadFlights(); return; }
+      document.getElementById("countdownText").textContent = `${countdown}s`;
+      document.getElementById("progressFill").style.width = `${(countdown / 30) * 100}%`;
+    }, 1000);
+
+    loadFlights();
+  </script>
+</body>
+</html>
