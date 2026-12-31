@@ -1,65 +1,54 @@
 {
-  "updated_at": "2026-12-30T22:47:05.736020+00:00",
+  "updated_at": "2026-12-31T03:08:03.631711+00:00",
   "sources": {
     "opensky": "online",
     "adsb_fi": "error"
   },
-  "count": 5,
+  "count": 4,
   "aircraft": [
     {
-      "icao24": "485ffa",
-      "callsign": "DVR286",
-      "lat": 12.3852,
-      "lon": -69.8718,
-      "alt_ft": 2900,
-      "speed_kts": 177,
-      "heading": 301,
+      "icao24": "a2dceb",
+      "callsign": "AVA9488",
+      "lat": 6.7936,
+      "lon": -73.1354,
+      "alt_ft": 29000,
+      "speed_kts": 447,
+      "heading": 26,
       "source": "OpenSky",
-      "dist_svvl_km": 347.4
+      "dist_svvl_km": 398.9
     },
     {
-      "icao24": "a1b2ee",
-      "callsign": "JBU1769",
-      "lat": 12.2758,
-      "lon": -72.1517,
-      "alt_ft": 32000,
-      "speed_kts": 431,
-      "heading": 217,
+      "icao24": "a4b06c",
+      "callsign": "AVA9441",
+      "lat": 6.1371,
+      "lon": -73.1962,
+      "alt_ft": 28025,
+      "speed_kts": 401,
+      "heading": 222,
       "source": "OpenSky",
-      "dist_svvl_km": 368.6
+      "dist_svvl_km": 457.9
     },
     {
-      "icao24": "0d8376",
-      "callsign": "YV1459",
-      "lat": 9.2157,
-      "lon": -63.0522,
-      "alt_ft": 16700,
-      "speed_kts": 212,
-      "heading": 327,
+      "icao24": "e4a12c",
+      "callsign": "TAM8083",
+      "lat": 9.4575,
+      "lon": -65.5148,
+      "alt_ft": 37000,
+      "speed_kts": 473,
+      "heading": 150,
       "source": "OpenSky",
-      "dist_svvl_km": 826.7
+      "dist_svvl_km": 556.3
     },
     {
-      "icao24": "0c20be",
-      "callsign": "CMP319",
-      "lat": 7.1958,
-      "lon": -63.6298,
-      "alt_ft": 36000,
-      "speed_kts": 434,
-      "heading": 281,
+      "icao24": "0c21e8",
+      "callsign": "UCG244",
+      "lat": 5.7581,
+      "lon": -73.1619,
+      "alt_ft": 31425,
+      "speed_kts": 470,
+      "heading": 44,
       "source": "OpenSky",
-      "dist_svvl_km": 801.5
-    },
-    {
-      "icao24": "aac6f5",
-      "callsign": "AVA182",
-      "lat": 6.7488,
-      "lon": -73.1689,
-      "alt_ft": 28625,
-      "speed_kts": 491,
-      "heading": 30,
-      "source": "OpenSky",
-      "dist_svvl_km": 405.0
+      "dist_svvl_km": 489.3
     }
   ]
 }
