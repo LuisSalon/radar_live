@@ -1,43 +1,76 @@
 {
-  "updated_at": "2027-01-01T11:59:30.321112+00:00",
+  "updated_at": "2027-01-01T19:33:25.265005+00:00",
   "sources": {
     "opensky": "online",
     "adsb_fi": "error"
   },
-  "count": 3,
+  "count": 6,
   "aircraft": [
     {
-      "icao24": "e80201",
-      "callsign": "ARE4240",
-      "lat": 4.8464,
-      "lon": -73.2612,
-      "alt_ft": 17950,
-      "speed_kts": 327,
+      "icao24": "e8026c",
+      "callsign": "LAN591",
+      "lat": 5.9638,
+      "lon": -73.2708,
+      "alt_ft": 38025,
+      "speed_kts": 491,
+      "heading": 202,
+      "source": "OpenSky",
+      "dist_svvl_km": 478.1
+    },
+    {
+      "icao24": "e80493",
+      "callsign": "TAM8186",
+      "lat": 9.9075,
+      "lon": -60.3866,
+      "alt_ft": 39975,
+      "speed_kts": 463,
+      "heading": 324,
+      "source": "OpenSky",
+      "dist_svvl_km": 1119.7
+    },
+    {
+      "icao24": "e8046e",
+      "callsign": "TAM8165",
+      "lat": 9.0193,
+      "lon": -63.1027,
+      "alt_ft": 39000,
+      "speed_kts": 489,
+      "heading": 156,
+      "source": "OpenSky",
+      "dist_svvl_km": 822.0
+    },
+    {
+      "icao24": "485ffa",
+      "callsign": "DVR281",
+      "lat": 12.3881,
+      "lon": -69.6391,
+      "alt_ft": 4975,
+      "speed_kts": 145,
+      "heading": 108,
+      "source": "OpenSky",
+      "dist_svvl_km": 354.2
+    },
+    {
+      "icao24": "0ac956",
+      "callsign": "EFY9020",
+      "lat": 4.8474,
+      "lon": -73.3586,
+      "alt_ft": 17075,
+      "speed_kts": 285,
       "heading": 91,
       "source": "OpenSky",
-      "dist_svvl_km": 580.5
+      "dist_svvl_km": 585.9
     },
     {
-      "icao24": "e80419",
-      "callsign": "ARE4217",
-      "lat": 6.4677,
-      "lon": -73.0698,
-      "alt_ft": 28025,
-      "speed_kts": 400,
-      "heading": 212,
+      "icao24": "aacc5b",
+      "callsign": "UAL3900",
+      "lat": 5.8774,
+      "lon": -73.1835,
+      "alt_ft": 40000,
+      "speed_kts": 501,
+      "heading": 332,
       "source": "OpenSky",
-      "dist_svvl_km": 420.7
-    },
-    {
-      "icao24": "aa1a1d",
-      "callsign": "AVA9396",
-      "lat": 6.6103,
-      "lon": -73.2558,
-      "alt_ft": 32000,
-      "speed_kts": 464,
-      "heading": 32,
-      "source": "OpenSky",
-      "dist_svvl_km": 422.7
+      "dist_svvl_km": 479.9
     }
   ]
 }
