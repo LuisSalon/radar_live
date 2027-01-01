@@ -1,65 +1,43 @@
 {
-  "updated_at": "2027-01-01T03:55:48.037441+00:00",
+  "updated_at": "2027-01-01T11:59:30.321112+00:00",
   "sources": {
     "opensky": "online",
     "adsb_fi": "error"
   },
-  "count": 5,
+  "count": 3,
   "aircraft": [
     {
-      "icao24": "3455d5",
-      "callsign": "IBE0132",
-      "lat": 8.7476,
-      "lon": -65.5641,
-      "alt_ft": 37000,
-      "speed_kts": 509,
-      "heading": 49,
+      "icao24": "e80201",
+      "callsign": "ARE4240",
+      "lat": 4.8464,
+      "lon": -73.2612,
+      "alt_ft": 17950,
+      "speed_kts": 327,
+      "heading": 91,
       "source": "OpenSky",
-      "dist_svvl_km": 555.2
+      "dist_svvl_km": 580.5
     },
     {
-      "icao24": "ab15c2",
-      "callsign": "N/A",
-      "lat": 10.3796,
-      "lon": -60.9137,
-      "alt_ft": 37000,
-      "speed_kts": 500,
-      "heading": 146,
+      "icao24": "e80419",
+      "callsign": "ARE4217",
+      "lat": 6.4677,
+      "lon": -73.0698,
+      "alt_ft": 28025,
+      "speed_kts": 400,
+      "heading": 212,
       "source": "OpenSky",
-      "dist_svvl_km": 1065.6
+      "dist_svvl_km": 420.7
     },
     {
-      "icao24": "acb82e",
-      "callsign": "AVA225",
-      "lat": 5.6465,
-      "lon": -72.8508,
-      "alt_ft": 30925,
-      "speed_kts": 485,
-      "heading": 64,
+      "icao24": "aa1a1d",
+      "callsign": "AVA9396",
+      "lat": 6.6103,
+      "lon": -73.2558,
+      "alt_ft": 32000,
+      "speed_kts": 464,
+      "heading": 32,
       "source": "OpenSky",
-      "dist_svvl_km": 480.8
-    },
-    {
-      "icao24": "aacaac",
-      "callsign": "AVA180",
-      "lat": 11.7557,
-      "lon": -69.3957,
-      "alt_ft": 37000,
-      "speed_kts": 511,
-      "heading": 41,
-      "source": "OpenSky",
-      "dist_svvl_km": 298.3
-    },
-    {
-      "icao24": "0c2168",
-      "callsign": "CMP141",
-      "lat": 3.5433,
-      "lon": -73.3895,
-      "alt_ft": 35000,
-      "speed_kts": 446,
-      "heading": 128,
-      "source": "OpenSky",
-      "dist_svvl_km": 715.2
+      "dist_svvl_km": 422.7
     }
   ]
 }
