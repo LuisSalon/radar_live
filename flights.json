@@ -1,109 +1,65 @@
 {
-  "updated_at": "2027-01-02T07:19:49.265570+00:00",
+  "updated_at": "2027-01-02T14:39:41.784564+00:00",
   "sources": {
     "opensky": "online",
     "adsb_fi": "error"
   },
-  "count": 9,
+  "count": 5,
   "aircraft": [
     {
-      "icao24": "e80214",
-      "callsign": "TAM8164",
-      "lat": 10.2067,
-      "lon": -63.6287,
+      "icao24": "e8026a",
+      "callsign": "ARE4050",
+      "lat": 3.4954,
+      "lon": -73.2188,
       "alt_ft": 35975,
-      "speed_kts": 487,
-      "heading": 335,
+      "speed_kts": 449,
+      "heading": 329,
       "source": "OpenSky",
-      "dist_svvl_km": 768.2
+      "dist_svvl_km": 712.1
     },
     {
-      "icao24": "e49c59",
-      "callsign": "TAM8083",
-      "lat": 8.655,
-      "lon": -65.074,
-      "alt_ft": 34975,
-      "speed_kts": 472,
-      "heading": 149,
+      "icao24": "a9c158",
+      "callsign": "AVR4814",
+      "lat": 6.2072,
+      "lon": -73.4763,
+      "alt_ft": 21100,
+      "speed_kts": 437,
+      "heading": 29,
       "source": "OpenSky",
-      "dist_svvl_km": 609.9
+      "dist_svvl_km": 472.1
     },
     {
-      "icao24": "ab30e6",
-      "callsign": "AAL950",
-      "lat": 7.4513,
-      "lon": -62.4494,
-      "alt_ft": 36000,
-      "speed_kts": 507,
-      "heading": 337,
+      "icao24": "0d84f3",
+      "callsign": "TUR1079",
+      "lat": 12.3648,
+      "lon": -70.0298,
+      "alt_ft": 3200,
+      "speed_kts": 111,
+      "heading": 189,
       "source": "OpenSky",
-      "dist_svvl_km": 919.1
+      "dist_svvl_km": 341.7
     },
     {
-      "icao24": "a8886d",
-      "callsign": "UAL129",
-      "lat": 8.9378,
-      "lon": -59.9318,
-      "alt_ft": 35000,
-      "speed_kts": 476,
-      "heading": 149,
-      "source": "OpenSky",
-      "dist_svvl_km": 1170.3
-    },
-    {
-      "icao24": "0c4153",
-      "callsign": "HI1045",
-      "lat": 12.1142,
-      "lon": -72.1377,
-      "alt_ft": 43000,
-      "speed_kts": 339,
-      "heading": 202,
-      "source": "OpenSky",
-      "dist_svvl_km": 352.0
-    },
-    {
-      "icao24": "a53612",
-      "callsign": "DAL269",
-      "lat": 8.7935,
-      "lon": -59.8766,
-      "alt_ft": 37000,
-      "speed_kts": 479,
-      "heading": 162,
-      "source": "OpenSky",
-      "dist_svvl_km": 1177.3
-    },
-    {
-      "icao24": "34754d",
-      "callsign": "IBE0155",
-      "lat": 11.5347,
-      "lon": -62.1516,
-      "alt_ft": 41000,
-      "speed_kts": 440,
-      "heading": 239,
-      "source": "OpenSky",
-      "dist_svvl_km": 953.8
-    },
-    {
-      "icao24": "346310",
-      "callsign": "AEA175",
-      "lat": 10.3628,
-      "lon": -63.5775,
-      "alt_ft": 37975,
-      "speed_kts": 459,
-      "heading": 227,
-      "source": "OpenSky",
-      "dist_svvl_km": 776.0
-    },
-    {
-      "icao24": "a9bd9a",
-      "callsign": "AAL930",
-      "lat": 8.8785,
-      "lon": -65.4258,
+      "icao24": "0d82c5",
+      "callsign": "VTU6311",
+      "lat": 9.4313,
+      "lon": -65.6684,
       "alt_ft": 34000,
-      "speed_kts": 499,
-      "heading": 331,
+      "speed_kts": 420,
+      "heading": 290,
       "source": "OpenSky",
-      "dist_svvl_km": 568.7
+      "dist_svvl_km": 539.4
+    },
+    {
+      "icao24": "0c2051",
+      "callsign": "RPB7011",
+      "lat": 6.2896,
+      "lon": -72.8958,
+      "alt_ft": 36000,
+      "speed_kts": 432,
+      "heading": 232,
+      "source": "OpenSky",
+      "dist_svvl_km": 424.2
     }
   ]
 }
